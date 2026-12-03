@@ -2,8 +2,10 @@
 from fastmcp import FastMCP
 import os
 import sqlite3
+import tempfile
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "expenses.db")
+# Cloud filesystem is read-only next to the code; use a writable temp dir.
+DB_PATH = os.path.join(tempfile.gettempdir(), "expenses.db")
 CATEGORIES_PATH = os.path.join(os.path.dirname(__file__), "categories.json")
 
 mcp = FastMCP("ExpenseTracker")
@@ -24,7 +26,7 @@ def init_db():
 init_db()
 
 @mcp.tool()
-def add_expense(date, amount, category, subcategory="", note=""):
+def add_expense(date: str, amount: float, category: str, subcategory: str = "", note: str = "") -> dict:
     '''Add a new expense entry to the database.'''
     with sqlite3.connect(DB_PATH) as c:
         cur = c.execute(
@@ -34,7 +36,7 @@ def add_expense(date, amount, category, subcategory="", note=""):
         return {"status": "ok", "id": cur.lastrowid}
     
 @mcp.tool()
-def list_expenses(start_date, end_date):
+def list_expenses(start_date: str, end_date: str) -> list[dict]:
     '''List expense entries within an inclusive date range.'''
     with sqlite3.connect(DB_PATH) as c:
         cur = c.execute(
